@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b2721">
-<title>山静日长 · 地球 Online · 人生副本（rev13.7.4 手机版）</title>
+<title>山静日长 · 地球 Online · 人生副本（rev13.7.7 手机版）</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="走一趟虚构的一生。从一段开端开始，看看日子怎样慢慢往前。">
 <meta property="og:type" content="website">
@@ -1734,6 +1734,9 @@ body.sj-ended #r05Shell { padding-bottom: 16px !important; }
   .r05-top .tb-main { font-size: 11px !important; gap: 3px !important; }
   .r05-top .tb-main b { font-size: 12px !important; }
   .r10-menu-btn { min-width: 48px; padding: 0 8px; font-size: 12px; }
+  .r10-top-actions { gap: 3px; }
+  .r10-top-actions .sj-bgm-toggle,
+  .r05-top .sj-bgm-toggle { min-width: 40px; max-width: 44px; padding: 0 4px; font-size: 11px; }
   .r09-gate-title { font-size: 14px !important; }
   .r09-opt { font-size: 13px; }
 }
@@ -2023,28 +2026,47 @@ body.sj-ended #r05Shell { padding-bottom: 16px !important; }
   flex-shrink: 0;
 }
 
-/* rev13.7.1 background music control — above the tab bar, obvious on/off */
-.sj-bgm-toggle {
-  position: fixed;
-  right: 10px;
-  left: auto;
-  top: calc(8px + env(safe-area-inset-top, 0px));
-  bottom: auto;
-  z-index: 90;
-  font-size: 13px;
-  letter-spacing: .08em;
-  line-height: 1.2;
-  padding: 7px 11px;
-  border: 2px solid #1f2a24;
+/* rev13.7.7: mute control lives in the 48px header, immediately left of 菜单.
+   Hidden until mounted into .r10-top-actions so it cannot sit under the sticky bar. */
+.sj-bgm-toggle { display: none; }
+.r05-top .r10-top-actions {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  max-height: 44px;
+}
+.r10-top-actions .sj-bgm-toggle,
+.r05-top .sj-bgm-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: static;
+  z-index: auto;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: 44px;
+  min-width: 44px;
+  max-width: 56px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  border: 2px solid var(--ink, #1f2a24);
+  border-radius: 8px;
   background: #fffdf7;
   color: #1f2a24;
-  box-shadow: 3px 3px 0 rgba(31, 42, 36, .16);
+  box-shadow: none;
   cursor: pointer;
   font-family: inherit;
   -webkit-tap-highlight-color: transparent;
 }
 .sj-bgm-toggle[aria-pressed="true"] { background: #e8e0d0; color: #5c6b5f; }
-body.sj-ended .sj-bgm-toggle { top: calc(8px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
 .r09-keep { white-space: nowrap !important; display: inline; }
 /* rev13.7.3 添一笔 — same paper/ink voice, not an official stamp */
@@ -7524,14 +7546,16 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
       '<span class="sep">·</span><span id="r08Place">—</span>' +
       '<span id="r05What" class="r10-hidden">开场</span><span id="r05Subject" class="r10-hidden">—</span>' +
       '</div>' +
+      '<div class="r10-top-actions">' +
       '<button class="r10-menu-btn" id="r10MenuBtn" type="button" aria-expanded="false" aria-controls="r10Menu">菜单</button>' +
       '<div class="r10-menu" id="r10Menu" style="display:none" role="menu">' +
+      '<button type="button" role="menuitem" id="sjBgmMenuItem" aria-pressed="false">关闭音乐</button>' +
       '<button type="button" role="menuitem" data-r05="editProfile">修改资料</button>' +
       '<button type="button" role="menuitem" data-r05="autoPick" aria-pressed="false">代选</button>' +
       '<button type="button" role="menuitem" data-r05="resume">继续播放</button>' +
       '<button type="button" role="menuitem" data-r05="latest">回到最新</button>' +
       '<button type="button" role="menuitem" data-r05="restart">重开</button>' +
-      '</div>';
+      '</div></div>';
     shell.appendChild(top);
 
     /* rev10-mobile 2) 四个互斥面板：故事 / 档案 / 格子 / 雷达。切标签只显示/隐藏，不重建 #storyStream。 */
@@ -7644,7 +7668,7 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
       });
       /* 点任一菜单项后关闭菜单（data-r05 的业务仍由 bindR05 处理） */
       menu.addEventListener('click', function (ev) {
-        if (ev.target.closest && ev.target.closest('button[data-r05]')) {
+        if (ev.target.closest && ev.target.closest('button[data-r05], #sjBgmMenuItem')) {
           menu.style.display = 'none';
           btn.setAttribute('aria-expanded', 'false');
         }
@@ -10592,21 +10616,42 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
   var KEY = 'sj.bgm.muted';
   var LOOP_SEC = 28;
   var SOURCES = ['../assets/audio/daylight-wind.ogg', '../assets/audio/daylight-wind.mp3'];
-  var audio, btn, ctx, master, buffer, srcNode, usingWA = false;
+  var audio, btn, menuItem, ctx, master, buffer, srcNode, usingWA = false, mediaBound = false;
   function isMuted(){ try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
   function persist(v){ try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
   function paint(){
-    if (!btn) return;
     var off = isMuted();
-    btn.setAttribute('aria-pressed', off ? 'true' : 'false');
-    btn.textContent = off ? '♪ 已静音' : '♪ 轻声';
-    btn.setAttribute('aria-label', off ? '打开背景音乐' : '关闭背景音乐');
+    if (btn) {
+      btn.setAttribute('aria-pressed', off ? 'true' : 'false');
+      var compact = !!(btn.closest && btn.closest('.r10-top-actions') && document.getElementById('r10MenuBtn'));
+      btn.textContent = compact ? (off ? '静音' : '♪') : (off ? '♪ 已静音' : '♪ 轻声');
+      btn.setAttribute('aria-label', off ? '打开背景音乐' : '关闭背景音乐');
+    }
+    if (!menuItem) menuItem = document.getElementById('sjBgmMenuItem');
+    if (menuItem) {
+      menuItem.setAttribute('aria-pressed', off ? 'true' : 'false');
+      menuItem.textContent = off ? '打开音乐' : '关闭音乐';
+    }
+    try {
+      if (navigator.mediaSession) {
+        navigator.mediaSession.playbackState = (off || document.hidden) ? 'paused' : 'playing';
+      }
+    } catch (eMS) {}
   }
   function stopWA(){
     if (srcNode) { try { srcNode.stop(); } catch (e) {} srcNode = null; }
   }
+  function hardStop(){
+    stopWA();
+    try { if (ctx && ctx.suspend) ctx.suspend(); } catch (e) {}
+    if (audio) {
+      try { audio.pause(); } catch (e) {}
+      try { audio.muted = true; } catch (e) {}
+    }
+    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+  }
   function startWA(){
-    if (!ctx || !buffer || !master || isMuted()) return;
+    if (!ctx || !buffer || !master || isMuted() || document.hidden) return;
     stopWA();
     try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
     srcNode = ctx.createBufferSource();
@@ -10618,7 +10663,7 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
     srcNode.start(0);
   }
   function tryPlay(){
-    if (isMuted()) { paint(); return; }
+    if (isMuted() || document.hidden) { paint(); return; }
     if (usingWA) { startWA(); paint(); return; }
     if (!audio) { paint(); return; }
     audio.volume = VOL;
@@ -10630,13 +10675,74 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
   function setMuted(v){
     persist(!!v);
     if (v) {
-      if (usingWA) { stopWA(); try { if (ctx && ctx.suspend) ctx.suspend(); } catch (e) {} }
-      if (audio) { audio.muted = true; audio.pause(); }
+      hardStop();
     } else {
       if (master) master.gain.value = VOL;
       if (audio) { audio.muted = false; audio.volume = VOL; }
       tryPlay();
       return;
+    }
+    paint();
+  }
+  function maybeResume(){
+    if (isMuted() || document.hidden) { paint(); return; }
+    try { if (ctx && ctx.resume) ctx.resume(); } catch (e) {}
+    tryPlay();
+  }
+  function bindMediaSession(){
+    if (mediaBound) return;
+    var ms = navigator.mediaSession;
+    if (!ms || !ms.setActionHandler) return;
+    mediaBound = true;
+    try { ms.metadata = new MediaMetadata({ title: '山静日长', artist: '背景风声', album: '山静日长' }); } catch (e) {}
+    try { ms.setActionHandler('pause', function(){ hardStop(); }); } catch (e) {}
+    try { ms.setActionHandler('stop', function(){ hardStop(); }); } catch (e) {}
+    try { ms.setActionHandler('play', function(){ if (!isMuted()) maybeResume(); }); } catch (e) {}
+  }
+  function closeMenu(){
+    var menu = document.getElementById('r10Menu');
+    var menuBtn = document.getElementById('r10MenuBtn');
+    if (menu) menu.style.display = 'none';
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  function mountMuteUI(){
+    btn = document.getElementById('sjBgmToggle');
+    var menu = document.getElementById('r10Menu');
+    var menuBtn = document.getElementById('r10MenuBtn');
+    var top = document.getElementById('r05Top');
+    if (menu && !document.getElementById('sjBgmMenuItem')) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.id = 'sjBgmMenuItem';
+      item.setAttribute('role', 'menuitem');
+      item.setAttribute('aria-pressed', isMuted() ? 'true' : 'false');
+      item.textContent = isMuted() ? '打开音乐' : '关闭音乐';
+      menu.insertBefore(item, menu.firstChild);
+    }
+    menuItem = document.getElementById('sjBgmMenuItem');
+    if (menuItem && !menuItem.getAttribute('data-sj-bgm-bound')) {
+      menuItem.setAttribute('data-sj-bgm-bound', '1');
+      menuItem.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        setMuted(!isMuted());
+        closeMenu();
+      });
+    }
+    if (btn && menuBtn && btn.parentNode !== menuBtn.parentNode) {
+      var actions = menuBtn.parentNode;
+      if (actions) actions.insertBefore(btn, menuBtn);
+    } else if (btn && !menuBtn && top) {
+      var ctrl = top.querySelector('.tb-ctrl');
+      if (ctrl && btn.parentNode !== ctrl) ctrl.insertBefore(btn, ctrl.firstChild);
+    }
+    if (btn && !btn.getAttribute('data-sj-bgm-bound')) {
+      btn.setAttribute('data-sj-bgm-bound', '1');
+      btn.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        setMuted(!isMuted());
+      });
     }
     paint();
   }
@@ -10649,8 +10755,7 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
   }
   function boot(){
     audio = document.getElementById('sjBgm');
-    btn = document.getElementById('sjBgmToggle');
-    if (!audio || !btn) return;
+    if (!audio) return;
     audio.loop = true;
     audio.setAttribute('playsinline', '');
     audio.volume = VOL;
@@ -10672,12 +10777,10 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
     }
     if (isMuted()) { audio.muted = true; audio.pause(); }
     else tryPlay();
-    paint();
-    btn.addEventListener('click', function(ev){
-      ev.preventDefault();
-      ev.stopPropagation();
-      setMuted(!isMuted());
-    });
+    mountMuteUI();
+    setTimeout(mountMuteUI, 0);
+    setTimeout(mountMuteUI, 50);
+    bindMediaSession();
     var unlocked = false;
     function unlock(){
       if (unlocked) return;
@@ -10691,15 +10794,20 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
     document.addEventListener('pointerdown', unlock, true);
     document.addEventListener('touchstart', unlock, true);
     document.addEventListener('keydown', unlock, true);
+    function onLeave(){ hardStop(); }
+    function onBack(){ maybeResume(); }
     document.addEventListener('visibilitychange', function(){
-      if (document.hidden) {
-        if (usingWA) { stopWA(); try { if (ctx && ctx.suspend) ctx.suspend(); } catch (e) {} }
-        else if (audio && !isMuted()) audio.pause();
-      } else {
-        try { if (ctx && ctx.resume) ctx.resume(); } catch (e) {}
-        tryPlay();
-      }
+      if (document.hidden) onLeave();
+      else onBack();
     });
+    window.addEventListener('pagehide', onLeave);
+    document.addEventListener('freeze', onLeave);
+    window.addEventListener('pageshow', function(){
+      if (document.hidden) return;
+      onBack();
+    });
+    document.addEventListener('resume', onBack);
+    paint();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
