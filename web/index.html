@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b2721">
-<title>山静日长 · 地球 Online · 人生副本（rev13.7.7 网页版）</title>
+<title>山静日长 · 地球 Online · 人生副本（rev13.7.8 网页版）</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="走一趟虚构的一生。从一段开端开始，看看日子怎样慢慢往前。">
 <meta property="og:type" content="website">
@@ -10240,8 +10240,8 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
   var KEY = 'sj.bgm.muted';
   var LOOP_SEC = 28;
   var SOURCES = ['../assets/audio/daylight-wind.ogg', '../assets/audio/daylight-wind.mp3'];
-  var audio, btn, menuItem, ctx, master, buffer, srcNode, usingWA = false, mediaBound = false;
-  function isMuted(){ try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  var audio, btn, menuItem, ctx, master, buffer, srcNode, usingWA = false, mediaBound = false, stopGen = 0;
+  function isMuted(){ try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function persist(v){ try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
   function paint(){
     var off = isMuted();
@@ -10266,11 +10266,13 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
     if (srcNode) { try { srcNode.stop(); } catch (e) {} srcNode = null; }
   }
   function hardStop(){
+    stopGen++;
+    try { if (master) master.gain.value = 0; } catch (e) {}
     stopWA();
     try { if (ctx && ctx.suspend) ctx.suspend(); } catch (e) {}
     if (audio) {
       try { audio.pause(); } catch (e) {}
-      try { audio.muted = true; } catch (e) {}
+      try { audio.muted = true; audio.volume = 0; } catch (e) {}
     }
     try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
   }
@@ -10310,7 +10312,16 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
   }
   function maybeResume(){
     if (isMuted() || document.hidden) { paint(); return; }
-    try { if (ctx && ctx.resume) ctx.resume(); } catch (e) {}
+    var g = stopGen;
+    try {
+      if (ctx && ctx.resume) {
+        var p = ctx.resume();
+        if (p && p.then) {
+          p.then(function(){ if (g !== stopGen || isMuted() || document.hidden) return; tryPlay(); }).catch(function(){});
+          return;
+        }
+      }
+    } catch (e) {}
     tryPlay();
   }
   function bindMediaSession(){
@@ -10409,11 +10420,21 @@ window.__R06_PROPS={"boot":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
     function unlock(){
       if (unlocked) return;
       unlocked = true;
-      try { if (ctx && ctx.resume) ctx.resume(); } catch (e) {}
-      tryPlay();
       document.removeEventListener('pointerdown', unlock, true);
       document.removeEventListener('touchstart', unlock, true);
       document.removeEventListener('keydown', unlock, true);
+      if (isMuted()) return;
+      var g = stopGen;
+      try {
+        if (ctx && ctx.resume) {
+          var p = ctx.resume();
+          if (p && p.then) {
+            p.then(function(){ if (g !== stopGen || isMuted() || document.hidden) return; tryPlay(); }).catch(function(){});
+            return;
+          }
+        }
+      } catch (e) {}
+      tryPlay();
     }
     document.addEventListener('pointerdown', unlock, true);
     document.addEventListener('touchstart', unlock, true);
